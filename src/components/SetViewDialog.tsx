@@ -30,7 +30,9 @@ export function SetViewDialog({ set, quantity, close, children } : SetViewDialog
                     <img className="rounded-xl w-full aspect-4/3 object-contain" src={set.image_url!} alt="set image"/>
                 </div>
                 <div className="pt-2 sm:pt-4 ">
-                    <p className="text-xs">{"Lego " + set.theme}</p>
+                    {set.theme && (
+                        <p className="text-xs">{/lego/i.test(set.theme) ? set.theme : "LEGO " + set.theme}</p>
+                    )}
                     <p className="text-xl font-bold">{set.name}</p>
                     {quantity && <p>{"Qty: " + quantity}</p>}
                 </div>

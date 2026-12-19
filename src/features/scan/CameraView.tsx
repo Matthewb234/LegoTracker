@@ -1,4 +1,4 @@
-import {cn} from "@/lib/utils.ts";
+import {cn} from "cn";
 import {useEffect, useRef, useState} from "react";
 import {Skeleton} from "@/components/ui/skeleton.tsx";
 import {useQrScanner} from "@/features/scan/useQrScanner.ts";

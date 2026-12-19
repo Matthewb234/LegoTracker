@@ -1,4 +1,4 @@
-import {cn} from "@/lib/utils.ts";
+import {cn} from "cn";
 import {Button} from "@/components/ui/button.tsx";
 import {useNavigate} from "react-router";
 import {Camera} from "lucide-react";

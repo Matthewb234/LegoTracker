@@ -8,6 +8,9 @@ import {useAuth} from "@/providers/auth/AuthContext.ts";
 import {Button} from "@/components/ui/button.tsx";
 import {toast} from "@/components/ui/toast.tsx";
 import {CollectionGrid} from "@/features/collection/CollectionGrid.tsx";
+import {CollectionSortMenu} from "@/features/collection/CollectionSortMenu.tsx";
+import {CollectionFilterDialog} from "@/features/collection/CollectionFilterDialog.tsx";
+import {useCollectionView} from "@/features/collection/useCollectionView.ts";
 
 type Viewing = { set: LegoSet; quantity?: number };
 
@@ -16,6 +19,7 @@ export function CollectionPage() {
     const [viewing, setViewing] = useState<Viewing|null>(null);
     const [items, setItems] = useState<CollectionItem[]>([]);
     const [loading, setLoading] = useState<boolean>(false);
+    const view = useCollectionView(items);
     const {session} = useAuth();
 
     const removeFromCollection = async (set: LegoSet) => {
@@ -68,9 +72,13 @@ export function CollectionPage() {
                             setViewing({ set: data, quantity: existing?.quantity ?? undefined });
                         }}
                     />
+                    <CollectionFilterDialog value={view.filters} onChange={view.setFilters} themeOptions={view.themeOptions} bounds={view.bounds} />
+                    <CollectionSortMenu value={view.sort} onChange={view.setSort} />
                 </div>
                 <CollectionGrid
-                    items={items}
+                    items={view.visibleItems}
+                    isFiltered={view.isFiltered}
+                    onClearFilters={view.clearFilters}
                     loading={loading}
                     className="flex-1 min-h-0"
                     onSelect={(item) => setViewing({ set: item.sets, quantity: item.quantity ?? 1 })}

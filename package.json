@@ -7,7 +7,8 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "lint": "eslint .",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "sync-themes": "node scripts/sync-themes.mjs"
   },
   "dependencies": {
     "@base-ui/react": "^1.7.0",
@@ -16,15 +17,13 @@
     "@supabase/supabase-js": "^2.112.3",
     "@tailwindcss/vite": "^4.3.3",
     "class-variance-authority": "^0.7.1",
-    "clsx": "^2.1.1",
-    "cn": "^0.2.6",
+    "cn": "^0.5.2",
     "jsqr": "^1.4.0",
     "lucide-react": "^1.31.0",
     "react": "^19.2.8",
     "react-dom": "^19.2.8",
     "react-router": "^8.3.0",
     "shadcn": "^4.18.0",
-    "tailwind-merge": "^3.6.0",
     "tailwindcss": "^4.3.3",
     "tw-animate-css": "^1.4.0",
     "vite-plugin-svgr": "^5.2.0"
