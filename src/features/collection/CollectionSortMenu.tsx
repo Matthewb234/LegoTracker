@@ -12,10 +12,12 @@ import { isSortKey, SORT_OPTIONS, type SortKey } from "./collectionSort.ts";
 type CollectionSortMenuProps = {
     value: SortKey;
     onChange: (value: SortKey) => void;
+    labels?: Partial<Record<SortKey, string>>;
 };
 
-export function CollectionSortMenu({ value, onChange }: CollectionSortMenuProps) {
-    const current = SORT_OPTIONS.find((option) => option.value === value);
+export function CollectionSortMenu({ value, onChange, labels }: CollectionSortMenuProps) {
+    const options = SORT_OPTIONS.map((option) => ({ ...option, label: labels?.[option.value] ?? option.label }));
+    const current = options.find((option) => option.value === value);
 
     return (
         <DropdownMenu>
@@ -30,7 +32,7 @@ export function CollectionSortMenu({ value, onChange }: CollectionSortMenuProps)
                     value={value}
                     onValueChange={(next) => { if (isSortKey(next)) onChange(next); }}
                 >
-                    {SORT_OPTIONS.map((option) => (
+                    {options.map((option) => (
                         <DropdownMenuRadioItem key={option.value} value={option.value}>
                             {option.label}
                         </DropdownMenuRadioItem>

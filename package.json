@@ -8,7 +8,7 @@
     "build": "tsc -b && vite build",
     "lint": "eslint .",
     "preview": "vite preview",
-    "sync-themes": "node scripts/sync-themes.mjs"
+    "sync-catalog": "node scripts/sync-catalog.mjs"
   },
   "dependencies": {
     "@base-ui/react": "^1.7.0",

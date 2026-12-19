@@ -2,26 +2,9 @@ import "@supabase/functions-js/edge-runtime.d.ts";
 import { withSupabase } from "@supabase/server";
 import { Database } from '../_shared/database.types.ts';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js'
+import { rebrickable, RebrickableError } from '../_shared/rebrickable.ts';
 
 type RebrickableTheme = { id: number; parent_id: number | null; name: string };
-
-class RebrickableError extends Error {
-  constructor(public status: number, message: string) {
-    super(message);
-  }
-}
-
-async function rebrickable<T>(path: string): Promise<T> {
-  const res = await fetch(`https://rebrickable.com/api/v3/lego/${path}`, {
-    headers: {
-      Authorization: `key ${Deno.env.get('REBRICKABLE_KEY')}`
-    }
-  });
-  if (!res.ok) {
-    throw new RebrickableError(res.status, res.statusText);
-  }
-  return await res.json();
-}
 
 async function resolveTopTheme(admin: SupabaseClient<Database>, themeId: number) {
   const { data: known, error } = await admin.from('themes').select('id, name').eq('id', themeId).maybeSingle();

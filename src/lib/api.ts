@@ -1,5 +1,5 @@
 import {supabase} from "./supabase";
-import type {Profile} from "@/types";
+import type {Profile, SetSummary} from "@/types";
 
 //---------------------------------Function CALLS-----------------------------------
 export function lookupSet(setNum: string) {
@@ -10,7 +10,19 @@ export function collectionInsert(setNum: string) {
     return supabase.functions.invoke('collection-insert', {body: { setNum }});
 }
 
+export function searchSetsRemote(query: string) {
+    return supabase.functions.invoke<{ data: SetSummary[] }>('set-search', {body: { query }});
+}
+
 //---------------------------------RPC CALLS-----------------------------------
+export function searchSets(query: string, collectionUserId?: string, maxResults = 5) {
+    return supabase.rpc('search_sets', { query, max_results: maxResults, collection_user_id: collectionUserId });
+}
+
+export function searchSetsCount(query: string, collectionUserId?: string) {
+    return supabase.rpc('search_sets_count', { query, collection_user_id: collectionUserId });
+}
+
 export function collectionDecrement(setNum: string) {
     return supabase.rpc('decrement_in_collection', {p_set_id: setNum})
 }

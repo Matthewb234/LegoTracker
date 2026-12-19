@@ -2,6 +2,7 @@ import { useParams } from "react-router";
 import { useEffect, useState } from "react";
 import { CustomTrigger } from "@/features/sidebar/CustomTrigger.tsx";
 import { SetViewDialog } from "@/components/SetViewDialog.tsx";
+import { SetSearchBar } from "@/components/SetSearchBar.tsx";
 import { CollectionGrid } from "@/features/collection/CollectionGrid.tsx";
 import { CollectionSortMenu } from "@/features/collection/CollectionSortMenu.tsx";
 import { CollectionFilterDialog } from "@/features/collection/CollectionFilterDialog.tsx";
@@ -18,6 +19,7 @@ export function FriendCollectionPage() {
     const [loading, setLoading] = useState(false);
     const [viewing, setViewing] = useState<Viewing | null>(null);
     const view = useCollectionView(items);
+    const ownerName = profile?.display_name;
 
     useEffect(() => {
         if (!userId) return;
@@ -45,12 +47,22 @@ export function FriendCollectionPage() {
     return (
         <>
             <div className="flex flex-col flex-1 min-h-0">
-                <div className="flex flex-row items-center gap-2 shrink-0">
-                    <CustomTrigger />
+                <div className="flex flex-col gap-2 shrink-0">
                     <p className="text-lg font-bold truncate">
-                        {profile ? `${profile.display_name}'s Collection` : "Collection"}
+                        {ownerName ? `${ownerName}'s Collection` : "Collection"}
                     </p>
-                    <div className="ml-auto flex items-center gap-2">
+                    <div className="flex flex-row items-center gap-2">
+                        <CustomTrigger />
+                        <SetSearchBar
+                            hintText={ownerName ? `Search ${ownerName}'s Collection...` : "Search Collection..."}
+                            notOwnedMessage={ownerName ? `Not in ${ownerName}'s collection` : "Not in this collection"}
+                            collectionUserId={userId}
+                            className="w-full"
+                            onResult={(set: LegoSet) => {
+                                const owned = items.find((item) => item.set_id === set.id);
+                                setViewing({ set, quantity: owned?.quantity ?? undefined });
+                            }}
+                        />
                         <CollectionFilterDialog value={view.filters} onChange={view.setFilters} themeOptions={view.themeOptions} bounds={view.bounds} />
                         <CollectionSortMenu value={view.sort} onChange={view.setSort} />
                     </div>

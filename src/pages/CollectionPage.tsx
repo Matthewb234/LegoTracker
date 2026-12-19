@@ -66,6 +66,7 @@ export function CollectionPage() {
                     <CustomTrigger />
                     <SetSearchBar
                         hintText="Search Your Collection..."
+                        collectionUserId={session?.user.id}
                         className="w-full"
                         onResult={(data: LegoSet) => {
                             const existing = items.find((item) => item.set_id === data.id);

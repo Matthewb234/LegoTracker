@@ -1,0 +1,80 @@
+import { useEffect, useState } from "react";
+import {
+    Dialog,
+    DialogContent,
+    DialogDescription,
+    DialogHeader,
+    DialogTitle,
+} from "@/components/ui/dialog.tsx";
+import { CollectionGrid } from "@/features/collection/CollectionGrid.tsx";
+import { CollectionFilterDialog } from "@/features/collection/CollectionFilterDialog.tsx";
+import { CollectionSortMenu } from "@/features/collection/CollectionSortMenu.tsx";
+import { useCollectionView } from "@/features/collection/useCollectionView.ts";
+import { searchSets } from "@/lib/api.ts";
+import type { CollectionItem, LegoSet } from "@/types";
+
+const MAX_RESULTS = 100;
+
+const asItem = (set: LegoSet): CollectionItem => ({
+    id: set.id,
+    set_id: set.id,
+    user_id: "",
+    added_at: "",
+    notes: null,
+    quantity: null,
+    sets: set,
+});
+
+type SearchResultsDialogProps = {
+    query: string;
+    total: number;
+    collectionUserId?: string;
+    onSelect: (set: LegoSet) => void;
+    onClose: () => void;
+};
+
+export function SearchResultsDialog({ query, total, collectionUserId, onSelect, onClose }: SearchResultsDialogProps) {
+    const [results, setResults] = useState<CollectionItem[]>([]);
+    const [loading, setLoading] = useState(true);
+    const view = useCollectionView(results);
+
+    useEffect(() => {
+        let cancelled = false;
+        searchSets(query, collectionUserId, MAX_RESULTS).then(({ data, error }) => {
+            if (cancelled) return;
+            if (error) console.error(error);
+            setResults((data ?? []).map(asItem));
+            setLoading(false);
+        });
+        return () => { cancelled = true; };
+    }, [query, collectionUserId]);
+
+    const description = loading
+        ? "Searching..."
+        : total > results.length
+            ? `Showing the top ${results.length} of ${total.toLocaleString()} matches`
+            : `${results.length} ${results.length === 1 ? "match" : "matches"}`;
+
+    return (
+        <Dialog defaultOpen onOpenChange={(open) => { if (!open) onClose(); }}>
+            <DialogContent className="max-h-[85dvh] grid-rows-[auto_minmax(0,1fr)] sm:max-w-3xl">
+                <div className="flex items-center gap-2 pr-8">
+                    <DialogHeader className="min-w-0 flex-1 gap-1">
+                        <DialogTitle className="truncate">Results for “{query}”</DialogTitle>
+                        <DialogDescription>{description}</DialogDescription>
+                    </DialogHeader>
+                    <CollectionFilterDialog value={view.filters} onChange={view.setFilters} themeOptions={view.themeOptions} bounds={view.bounds} />
+                    <CollectionSortMenu value={view.sort} onChange={view.setSort} labels={{ recent: "Best Match" }} />
+                </div>
+                <CollectionGrid
+                    items={view.visibleItems}
+                    loading={loading}
+                    isFiltered={view.isFiltered}
+                    onClearFilters={view.clearFilters}
+                    className="min-h-0"
+                    onSelect={(item) => onSelect(item.sets)}
+                />
+            </DialogContent>
+        </Dialog>
+    );
+}
