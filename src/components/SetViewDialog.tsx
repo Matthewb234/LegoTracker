@@ -7,6 +7,7 @@ import {
 import BrickIcon from '../assets/brick-icon.svg?react';
 import CalendarIcon from '../assets/calendar-icon.svg?react';
 import PoundIcon from '../assets/pound-icon.svg?react';
+import {SetImage} from "@/components/SetImage.tsx";
 
 
 interface SetViewDialogProps {
@@ -27,7 +28,7 @@ export function SetViewDialog({ set, quantity, close, children } : SetViewDialog
                 initialFocus={focusRef}
             >
                 <div className="bg-primary-darkened rounded-t-xl rounded-b-[2rem] outline-2 outline-primary p-4 -m-4 sm:p-6" ref={focusRef}>
-                    <img className="rounded-xl w-full aspect-4/3 object-contain" src={set.image_url!} alt="set image"/>
+                    <SetImage className="rounded-xl w-full aspect-4/3 p-3 sm:p-4" src={set.image_url} alt={set.name ?? "set image"}/>
                 </div>
                 <div className="pt-2 sm:pt-4 ">
                     {set.theme && (

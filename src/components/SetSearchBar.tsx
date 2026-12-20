@@ -1,6 +1,7 @@
 import {cn} from "cn";
 import {InputGroup, InputGroupAddon, InputGroupInput} from "@/components/ui/input-group.tsx";
-import {Package, Search} from "lucide-react";
+import {Search} from "lucide-react";
+import {SetImage} from "@/components/SetImage.tsx";
 import {useEffect, useId, useState} from "react";
 import {lookupSet, searchSets, searchSetsCount, searchSetsRemote} from "@/lib/api.ts";
 import {Spinner} from "@/components/ui/spinner.tsx";
@@ -237,12 +238,7 @@ export function SetSearchBar({
                                     onMouseEnter={() => setActiveIndex(index)}
                                     onClick={() => selectSuggestion(item)}
                                 >
-                                    <div className="grid size-10 shrink-0 place-items-center rounded-md bg-white p-0.5">
-                                        {item.summary.image_url
-                                            ? <img className="size-full object-contain" src={item.summary.image_url} alt="" loading="lazy"/>
-                                            : <Package className="size-6 text-muted-foreground"/>
-                                        }
-                                    </div>
+                                    <SetImage className="size-10 rounded-md p-0.5" iconClassName="size-6" src={item.summary.image_url}/>
                                     <div className="min-w-0 flex-1">
                                         <p className="truncate text-sm font-medium">{item.summary.name}</p>
                                         <p className="text-xs text-muted-foreground">
