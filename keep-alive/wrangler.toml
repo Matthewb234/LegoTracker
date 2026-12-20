@@ -1,0 +1,13 @@
+name = "lego-tracker-keep-alive"
+main = "src/index.ts"
+compatibility_date = "2026-08-28"
+workers_dev = false
+
+[vars]
+SUPABASE_URL = "https://yrcbinpiagvxcxztfmuf.supabase.co"
+
+[triggers]
+crons = ["0 12 * * *"]
+
+[observability]
+enabled = true
