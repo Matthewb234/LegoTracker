@@ -1,19 +1,20 @@
 import {useMemo} from "react";
 import {cn} from "cn";
 import {UserRoundX} from "lucide-react";
-import type {CollectionItem} from "@/types";
+import type {CollectionItem, SetListKind} from "@/types";
 import {CollectionCard, CollectionCardSkeleton} from "./CollectionCard.tsx";
 import {groupBySeries} from "./collectionSplit.ts";
 import {Empty, EmptyDescription, EmptyMedia, EmptyTitle} from "@/components/ui/empty.tsx";
 
 type MinifigureSectionsProps = {
+    list: SetListKind;
     items: CollectionItem[];
     loading: boolean;
     onSelect: (item: CollectionItem) => void;
     className?: string;
 };
 
-export function MinifigureSections({items, loading, onSelect, className}: MinifigureSectionsProps) {
+export function MinifigureSections({list, items, loading, onSelect, className}: MinifigureSectionsProps) {
     const series = useMemo(() => groupBySeries(items), [items]);
 
     if (!loading && items.length === 0) {
@@ -25,7 +26,7 @@ export function MinifigureSections({items, loading, onSelect, className}: Minifi
                     </EmptyMedia>
                     <EmptyTitle>No Minifigures</EmptyTitle>
                     <EmptyDescription>
-                        There Are No Minifigures In This Collection
+                        There Are No Minifigures In This {list === "wishlist" ? "Wishlist" : "Collection"}
                     </EmptyDescription>
                 </Empty>
             </div>

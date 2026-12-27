@@ -1,4 +1,4 @@
-import type { CollectionItem } from "@/types";
+import type { CollectionItem, SetListKind } from "@/types";
 import { CollectionCard, CollectionCardSkeleton } from "./CollectionCard.tsx";
 import {Empty, EmptyContent, EmptyDescription, EmptyMedia, EmptyTitle} from "@/components/ui/empty.tsx";
 import {FunnelX, PackageX} from "lucide-react";
@@ -6,6 +6,7 @@ import {Button} from "@/components/ui/button.tsx";
 import {cn} from "cn";
 
 type CollectionGridProps = {
+    list?: SetListKind;
     items: CollectionItem[];
     loading: boolean;
     onSelect: (item: CollectionItem) => void;
@@ -14,7 +15,7 @@ type CollectionGridProps = {
     onClearFilters?: () => void;
 };
 
-export function CollectionGrid({ items, loading, onSelect, className, isFiltered, onClearFilters }: CollectionGridProps) {
+export function CollectionGrid({ list = "collection", items, loading, onSelect, className, isFiltered, onClearFilters }: CollectionGridProps) {
     if (!loading && items.length === 0 && isFiltered) {
         return (
             <div className="flex flex-1 items-center justify-center">
@@ -43,9 +44,9 @@ export function CollectionGrid({ items, loading, onSelect, className, isFiltered
                     <EmptyMedia variant="icon" className="size-18">
                         <PackageX className="size-10"/>
                     </EmptyMedia>
-                    <EmptyTitle>Collection Empty</EmptyTitle>
+                    <EmptyTitle>{list === "wishlist" ? "Wishlist" : "Collection"} Empty</EmptyTitle>
                     <EmptyDescription>
-                        There Are No Sets In This Collection
+                        There Are No Sets In This {list === "wishlist" ? "Wishlist" : "Collection"}
                     </EmptyDescription>
                 </Empty>
             </div>

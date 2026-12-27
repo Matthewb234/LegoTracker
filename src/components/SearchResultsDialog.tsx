@@ -11,7 +11,7 @@ import { CollectionFilterDialog } from "@/features/collection/CollectionFilterDi
 import { CollectionSortMenu } from "@/features/collection/CollectionSortMenu.tsx";
 import { useCollectionView } from "@/features/collection/useCollectionView.ts";
 import { searchSets } from "@/lib/api.ts";
-import type { CollectionItem, LegoSet } from "@/types";
+import type { CollectionItem, LegoSet, SetListKind } from "@/types";
 
 const MAX_RESULTS = 100;
 
@@ -28,26 +28,27 @@ const asItem = (set: LegoSet): CollectionItem => ({
 type SearchResultsDialogProps = {
     query: string;
     total: number;
-    collectionUserId?: string;
+    list: SetListKind;
+    ownerId?: string;
     onSelect: (set: LegoSet) => void;
     onClose: () => void;
 };
 
-export function SearchResultsDialog({ query, total, collectionUserId, onSelect, onClose }: SearchResultsDialogProps) {
+export function SearchResultsDialog({ query, total, list, ownerId, onSelect, onClose }: SearchResultsDialogProps) {
     const [results, setResults] = useState<CollectionItem[]>([]);
     const [loading, setLoading] = useState(true);
     const view = useCollectionView(results);
 
     useEffect(() => {
         let cancelled = false;
-        searchSets(query, collectionUserId, MAX_RESULTS).then(({ data, error }) => {
+        searchSets(query, list, ownerId, MAX_RESULTS).then(({ data, error }) => {
             if (cancelled) return;
             if (error) console.error(error);
             setResults((data ?? []).map(asItem));
             setLoading(false);
         });
         return () => { cancelled = true; };
-    }, [query, collectionUserId]);
+    }, [query, list, ownerId]);
 
     const description = loading
         ? "Searching..."

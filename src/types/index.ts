@@ -11,6 +11,8 @@ export type Profile = Database['public']['Tables']['profiles']['Row'];
 export type Connection = Database['public']['Views']['my_connections']['Row'];
 export type ProfileSearchResult = Database['public']['Functions']['search_profiles']['Returns'][number];
 
+export type SetListKind = "collection" | "wishlist";
+
 export type CollectionItem = NonNullable<Awaited<ReturnType<typeof getCollection>>['data']>[number];
 
 export type BoxCodeLookup =

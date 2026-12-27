@@ -7,7 +7,7 @@ import {lookupBoxCode, lookupSet} from "@/lib/api.ts";
 import type {LegoSet, SearchState} from "@/types";
 import {BoxFigurePicker} from "@/features/scan/BoxFigurePicker.tsx";
 import {SetViewDialog} from "@/components/SetViewDialog.tsx";
-import {addToCollection} from "@/features/collection/collectionUtils.ts";
+import {AddSetButtons} from "@/features/collection/AddSetButtons.tsx";
 import {Spinner} from "@/components/ui/spinner.tsx";
 import type {ScanHint, ScanResult} from "@/features/scan/useBarcodeScanner.ts";
 import {SetSearchBar} from "@/components/SetSearchBar.tsx";
@@ -148,9 +148,7 @@ export function ScanPage() {
                 <SetViewDialog set={state.set} close={onClose}>
                     <div className="text-center rounded-b-xl bg-muted/50 -m-4 p-4 flex flex-col gap-3">
                         {state.note && <p className="text-xs text-muted-foreground">{state.note}</p>}
-                        <Button className="w-full" onClick={() => addToCollection({legoSet: state.set, onClose})}>
-                            Add To Collection
-                        </Button>
+                        <AddSetButtons legoSet={state.set} onClose={onClose}/>
                         {state.boxCode && (
                             <Button
                                 variant="link"

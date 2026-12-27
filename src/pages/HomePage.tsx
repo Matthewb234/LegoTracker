@@ -7,7 +7,7 @@ import {useAuth} from "@/providers/auth/AuthContext.ts";
 import {useNavigate} from "react-router";
 import {Button} from "@/components/ui/button.tsx";
 import {CameraButton} from "@/features/scan/CameraButton.tsx";
-import {addToCollection} from "@/features/collection/collectionUtils.ts";
+import {AddSetButtons} from "@/features/collection/AddSetButtons.tsx";
 
 import DinoIcon from '../assets/sad-dino.svg?react';
 import {Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyTitle} from "@/components/ui/empty.tsx";
@@ -47,10 +47,8 @@ export function HomePage() {
             <CameraButton className="fixed bottom-[calc(1rem+env(safe-area-inset-bottom))] right-[calc(1rem+env(safe-area-inset-right))] z-40"/>
 
             {legoSet && <SetViewDialog set={legoSet} close={() => setLegoSet(null)}>
-              <div className="text-center rounded-b-xl bg-muted/50 -m-4 p-4">
-                <Button className="w-full" onClick={() => addToCollection({legoSet, onClose: () => setLegoSet(null)})}>
-                  Add To Collection
-                </Button>
+              <div className="text-center rounded-b-xl bg-muted/50 -m-4 p-4 flex flex-col gap-3">
+                <AddSetButtons legoSet={legoSet} onClose={() => setLegoSet(null)}/>
               </div>
             </SetViewDialog>}
         </>

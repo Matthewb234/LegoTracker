@@ -1,5 +1,5 @@
 import {supabase} from "./supabase";
-import type {BoxCodeLookup, Profile, SetSummary} from "@/types";
+import type {BoxCodeLookup, Profile, SetListKind, SetSummary} from "@/types";
 
 //---------------------------------Function CALLS-----------------------------------
 export function lookupSet(setNum: string) {
@@ -15,8 +15,12 @@ export function searchSetsRemote(query: string) {
 }
 
 //---------------------------------RPC CALLS-----------------------------------
-export function searchSets(query: string, collectionUserId?: string, maxResults = 5) {
-    return supabase.rpc('search_sets', { query, max_results: maxResults, collection_user_id: collectionUserId });
+function ownerFilter(list: SetListKind, ownerId?: string) {
+    return list === 'wishlist' ? { wishlist_user_id: ownerId } : { collection_user_id: ownerId };
+}
+
+export function searchSets(query: string, list: SetListKind, ownerId?: string, maxResults = 5) {
+    return supabase.rpc('search_sets', { query, max_results: maxResults, ...ownerFilter(list, ownerId) });
 }
 
 export async function lookupBoxCode(code: string) {
@@ -44,12 +48,20 @@ export function getBoxCodeStatus() {
         .limit(1);
 }
 
-export function searchSetsCount(query: string, collectionUserId?: string) {
-    return supabase.rpc('search_sets_count', { query, collection_user_id: collectionUserId });
+export function searchSetsCount(query: string, list: SetListKind, ownerId?: string) {
+    return supabase.rpc('search_sets_count', { query, ...ownerFilter(list, ownerId) });
 }
 
 export function collectionDecrement(setNum: string) {
     return supabase.rpc('decrement_in_collection', {p_set_id: setNum})
+}
+
+export function wishlistInsert(setNum: string) {
+    return supabase.rpc('add_to_wishlist', {p_set_id: setNum})
+}
+
+export function wishlistDecrement(setNum: string) {
+    return supabase.rpc('decrement_in_wishlist', {p_set_id: setNum})
 }
 
 export function isUsernameAvailable(username: string, excludedId?: string) {
@@ -102,6 +114,13 @@ export function getAvatarUrlFromUrl(url: string, timeStamp: string) {
 
 export function getCollection(userId: string) {
     return supabase.from('collection_items')
+        .select('*, sets(*, blind_box_series)')
+        .order('added_at', {ascending: false})
+        .eq('user_id', userId);
+}
+
+export function getWishlist(userId: string) {
+    return supabase.from('wishlist_items')
         .select('*, sets(*, blind_box_series)')
         .order('added_at', {ascending: false})
         .eq('user_id', userId);

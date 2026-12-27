@@ -8,10 +8,11 @@ import {getAvatarUrlFromUrl} from "@/lib/api.ts";
 type ConnectionCardProps = { connection: Connection }
     & {type: ConnectionType}
     & {onButtonClick: () => void}
+    & { onViewWishlist: () => void }
     & { onRemove: () => void }
     & { onFavorite: () => void };
 
-export function ConnectionCard({ connection, type, onButtonClick, onRemove, onFavorite }: ConnectionCardProps) {
+export function ConnectionCard({ connection, type, onButtonClick, onViewWishlist, onRemove, onFavorite }: ConnectionCardProps) {
 
     return (
         <Card className="rounded-md outline-2 outline-primary">
@@ -39,9 +40,14 @@ export function ConnectionCard({ connection, type, onButtonClick, onRemove, onFa
                 </div>
                 <p className="text-xs font-bold my-2">{connection.friend_display_name}</p>
                 {type.status === 'accepted' && (
-                    <Button className="text-xs" onClick={onButtonClick}>
-                        View Collection
-                    </Button>
+                    <div className="flex w-full flex-wrap gap-1">
+                        <Button className="flex-auto px-1 text-xs" onClick={onButtonClick}>
+                            Collection
+                        </Button>
+                        <Button variant="outline" className="flex-auto px-1 text-xs" onClick={onViewWishlist}>
+                            Wishlist
+                        </Button>
+                    </div>
                 )}
                 {type.status === 'pending' && type.dir === 'incoming' && (
                     <Button className="text-xs" onClick={onButtonClick}>

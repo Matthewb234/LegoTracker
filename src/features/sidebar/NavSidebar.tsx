@@ -12,13 +12,14 @@ import {NavUser} from "@/components/NavUser.tsx";
 import {useAuth} from "@/providers/auth/AuthContext.ts";
 import {Link, useLocation} from "react-router";
 import {useEffect, useState} from "react";
-import {Blocks, Home, Info, SquareLibrary, Users} from "lucide-react";
+import {Blocks, Heart, Home, Info, SquareLibrary, Users} from "lucide-react";
 import {DataSourcesDialog} from "@/features/sidebar/DataSourcesDialog.tsx";
 import {useCollectionCount} from "@/features/collection/useCollectionCount.ts";
 
 const NAV_ITEMS = [
     { title: "Home", url: "/", icon: Home },
     { title: "Collection", url: "/collection", icon: SquareLibrary },
+    { title: "Wishlist", url: "/wishlist", icon: Heart },
     { title: "Friends", url: "/connections", icon: Users },
 ];
 

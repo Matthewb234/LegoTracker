@@ -9,6 +9,8 @@ import {HomePage} from "@/pages/HomePage.tsx";
 import {SidebarLayout} from "@/features/sidebar/SidebarLayout.tsx";
 import {ConnectionsPage} from "@/pages/ConnectionsPage.tsx";
 import {FriendCollectionPage} from "@/pages/FriendCollectionPage.tsx";
+import {WishlistPage} from "@/pages/WishlistPage.tsx";
+import {FriendWishlistPage} from "@/pages/FriendWishlistPage.tsx";
 import {ProfilePage} from "@/pages/ProfilePage.tsx";
 import {DebugPanel} from "@/features/pwa/DebugPanel.tsx";
 import AuthCallback from "@/pages/AuthCallbackPage.tsx";
@@ -31,6 +33,8 @@ function App() {
             <Route path="/edit-profile" element={<ProfilePage />} />
             <Route path="/collection" element={<CollectionPage />} />
             <Route path="/collection/:userId" element={<FriendCollectionPage />} />
+            <Route path="/wishlist" element={<WishlistPage />} />
+            <Route path="/wishlist/:userId" element={<FriendWishlistPage />} />
             <Route path="/connections" element={<ConnectionsPage />} />
           </Route>
         </Route>

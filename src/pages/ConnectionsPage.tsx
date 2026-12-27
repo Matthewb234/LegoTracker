@@ -72,6 +72,7 @@ export function ConnectionsPage() {
                                         }
                                         : () => accept(item)
                                     }
+                                    onViewWishlist={() => navigate(`/wishlist/${item.friend_id}`)}
                                     onRemove={() => remove(item)}
                                     onFavorite={() => toggleFavorite(item)}
                                 />

@@ -5,7 +5,7 @@ import {SetImage} from "@/components/SetImage.tsx";
 import {useEffect, useId, useState} from "react";
 import {lookupSet, searchSets, searchSetsCount, searchSetsRemote} from "@/lib/api.ts";
 import {Spinner} from "@/components/ui/spinner.tsx";
-import type {LegoSet, SearchState, SetSummary} from "@/types";
+import type {LegoSet, SearchState, SetListKind, SetSummary} from "@/types";
 import {SearchResultsDialog} from "@/components/SearchResultsDialog.tsx";
 
 const MIN_QUERY_LENGTH = 2;
@@ -25,7 +25,8 @@ type SuggestionResults = {
 type SetSearchBarProps = React.ComponentProps<"div"> & {
     onResult: (set: LegoSet) => void;
     hintText: string;
-    collectionUserId?: string;
+    list?: SetListKind;
+    ownerId?: string;
     notOwnedMessage?: string;
 };
 
@@ -33,7 +34,8 @@ export function SetSearchBar({
     onResult,
     hintText,
     className,
-    collectionUserId,
+    list = "collection",
+    ownerId,
     notOwnedMessage
 }: SetSearchBarProps) {
     const [setNum, setSetNum] = useState<string>("");
@@ -61,8 +63,8 @@ export function SetSearchBar({
             setSearchPending(true);
             try {
                 const [local, count] = await Promise.all([
-                    searchSets(term, collectionUserId),
-                    searchSetsCount(term, collectionUserId)
+                    searchSets(term, list, ownerId),
+                    searchSetsCount(term, list, ownerId)
                 ]);
                 if (cancelled) return;
                 let found: Suggestion[] = (local.data ?? []).map((set) => ({ summary: set, full: set }));
@@ -71,7 +73,7 @@ export function SetSearchBar({
                 if (local.error) console.error(local.error);
                 if (count.error) console.error(count.error);
 
-                if (found.length === 0 && !collectionUserId && term.length >= REMOTE_MIN_QUERY_LENGTH) {
+                if (found.length === 0 && !ownerId && term.length >= REMOTE_MIN_QUERY_LENGTH) {
                     const remote = await searchSetsRemote(term);
                     if (cancelled) return;
                     if (remote.error) console.error(remote.error);
@@ -96,7 +98,7 @@ export function SetSearchBar({
             cancelled = true;
             clearTimeout(timer);
         };
-    }, [term, collectionUserId]);
+    }, [term, list, ownerId]);
 
     useEffect(() => {
         if (!notice) return;
@@ -163,7 +165,7 @@ export function SetSearchBar({
     const lookupOwned = async (value: string, message: string) => {
         setState({status: 'looking_up', setNum: value});
         setSetNum("");
-        const {data, error} = await searchSets(value, collectionUserId);
+        const {data, error} = await searchSets(value, list, ownerId);
         if (error) {
             setState({status: 'error', message: error.message});
             console.error(error);
@@ -298,7 +300,8 @@ export function SetSearchBar({
                 <SearchResultsDialog
                     query={allResults.query}
                     total={allResults.total}
-                    collectionUserId={collectionUserId}
+                    list={list}
+                    ownerId={ownerId}
                     onClose={() => setAllResults(null)}
                     onSelect={(set) => {
                         setAllResults(null);
