@@ -126,6 +126,14 @@ export function getWishlist(userId: string) {
         .eq('user_id', userId);
 }
 
+export function getRecentSets(list: SetListKind, userIds: string[], since: string) {
+    return supabase.from(list === 'wishlist' ? 'wishlist_items' : 'collection_items')
+        .select('*, sets(*, blind_box_series)')
+        .in('user_id', userIds)
+        .gte('added_at', since)
+        .order('added_at', {ascending: false});
+}
+
 export function acceptConnectionRequest(connectionId:string) {
     return supabase.from('connections').update({ 'status': 'accepted' }).eq('id', connectionId).select('*');
 }

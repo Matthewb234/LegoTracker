@@ -14,7 +14,6 @@ import {Link, useLocation} from "react-router";
 import {useEffect, useState} from "react";
 import {Blocks, Heart, Home, Info, SquareLibrary, Users} from "lucide-react";
 import {DataSourcesDialog} from "@/features/sidebar/DataSourcesDialog.tsx";
-import {useCollectionCount} from "@/features/collection/useCollectionCount.ts";
 
 const NAV_ITEMS = [
     { title: "Home", url: "/", icon: Home },
@@ -26,7 +25,6 @@ const NAV_ITEMS = [
 export function NavSidebar() {
     const location = useLocation();
     const { session } = useAuth();
-    const count = useCollectionCount(session?.user.id);
     const {setOpenMobile} = useSidebar();
     const [sourcesOpen, setSourcesOpen] = useState(false);
 
@@ -83,23 +81,6 @@ export function NavSidebar() {
                 </SidebarGroup>
             </SidebarContent>
             <SidebarFooter>
-                <div className="bg-sidebar-accent/60 rounded-lg px-3 py-2.5">
-                <p className="text-sidebar-foreground/60 text-xs font-medium">Your collection</p>
-                    <p className="text-lg font-semibold tabular-nums">
-                        {count?.sets ?? "—"}{" "}
-                        <span className="text-sidebar-foreground/50 text-sm font-normal">
-                            {count?.sets === 1 ? "set" : "sets"}
-                        </span>
-                        {count !== null && count.figures > 0 && (
-                            <>
-                                {" · "}{count.figures}{" "}
-                                <span className="text-sidebar-foreground/50 text-sm font-normal">
-                                    {count.figures === 1 ? "minifigure" : "minifigures"}
-                                </span>
-                            </>
-                        )}
-                    </p>
-            </div>
                 <SidebarMenu>
                     <SidebarMenuItem>
                         <SidebarMenuButton

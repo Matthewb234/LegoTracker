@@ -8,6 +8,9 @@ import {useNavigate} from "react-router";
 import {Button} from "@/components/ui/button.tsx";
 import {CameraButton} from "@/features/scan/CameraButton.tsx";
 import {AddSetButtons} from "@/features/collection/AddSetButtons.tsx";
+import {useSetList} from "@/features/collection/useSetList.ts";
+import {CollectionSnapshot} from "@/features/home/CollectionSnapshot.tsx";
+import {FriendActivity} from "@/features/home/FriendActivity.tsx";
 
 import DinoIcon from '../assets/sad-dino.svg?react';
 import {Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyTitle} from "@/components/ui/empty.tsx";
@@ -17,6 +20,7 @@ export function HomePage() {
     const [legoSet, setLegoSet] = useState<LegoSet|null>(null);
     const { session } = useAuth()
     const navigate = useNavigate();
+    const {items, status, refresh} = useSetList("collection", session?.user.id);
 
     return (
         <>
@@ -25,6 +29,14 @@ export function HomePage() {
                     {session && (<CustomTrigger />)}
                     <SetSearchBar onResult={setLegoSet} hintText="Search Sets..." className="w-full" />
                 </div>
+                {session && (
+                    <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain -mx-4 -mb-4">
+                        <div className="grid gap-4 p-4 pb-32 lg:grid-cols-2">
+                            <CollectionSnapshot items={items} status={status} onSelect={setLegoSet} />
+                            <FriendActivity userId={session.user.id} onSelect={setLegoSet} />
+                        </div>
+                    </div>
+                )}
                 {session == null && (
                     <div className="flex flex-1 items-center justify-center">
                         <Empty>
@@ -48,7 +60,13 @@ export function HomePage() {
 
             {legoSet && <SetViewDialog set={legoSet} close={() => setLegoSet(null)}>
               <div className="text-center rounded-b-xl bg-muted/50 -m-4 p-4 flex flex-col gap-3">
-                <AddSetButtons legoSet={legoSet} onClose={() => setLegoSet(null)}/>
+                <AddSetButtons
+                    legoSet={legoSet}
+                    onClose={() => {
+                        setLegoSet(null);
+                        refresh();
+                    }}
+                />
               </div>
             </SetViewDialog>}
         </>
