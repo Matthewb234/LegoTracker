@@ -72,6 +72,7 @@ export function CollectionPage() {
                     <CustomTrigger />
                     <SetSearchBar
                         hintText="Search Your Collection..."
+                        notOwnedMessage="Not in your collection"
                         collectionUserId={session?.user.id}
                         className="w-full"
                         onResult={(data: LegoSet) => {

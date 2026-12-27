@@ -11,6 +11,7 @@ import {SearchResultsDialog} from "@/components/SearchResultsDialog.tsx";
 const MIN_QUERY_LENGTH = 2;
 const REMOTE_MIN_QUERY_LENGTH = 3;
 const DEBOUNCE_MS = 200;
+const NOTICE_MS = 4000;
 
 type Suggestion = { summary: SetSummary; full: LegoSet | null };
 
@@ -39,7 +40,7 @@ export function SetSearchBar({
     const [state, setState] = useState<SearchState>({status: 'idle'});
     const [notice, setNotice] = useState<string | null>(null);
     const [results, setResults] = useState<SuggestionResults | null>(null);
-    const [searching, setSearching] = useState(false);
+    const [searchPending, setSearchPending] = useState(false);
     const [open, setOpen] = useState(false);
     const [activeIndex, setActiveIndex] = useState(-1);
     const [allResults, setAllResults] = useState<{ query: string; total: number } | null>(null);
@@ -47,6 +48,7 @@ export function SetSearchBar({
 
     const term = setNum.trim();
     const hasQuery = term.length >= MIN_QUERY_LENGTH;
+    const searching = searchPending && hasQuery;
     const items = hasQuery && results ? results.items : [];
     const canSeeAll = hasQuery && results !== null && results.total > results.items.length;
     const optionCount = items.length + (canSeeAll ? 1 : 0);
@@ -56,7 +58,7 @@ export function SetSearchBar({
         let cancelled = false;
 
         const timer = setTimeout(async () => {
-            setSearching(true);
+            setSearchPending(true);
             try {
                 const [local, count] = await Promise.all([
                     searchSets(term, collectionUserId),
@@ -86,7 +88,7 @@ export function SetSearchBar({
                 });
                 setActiveIndex(-1);
             } finally {
-                if (!cancelled) setSearching(false);
+                if (!cancelled) setSearchPending(false);
             }
         }, DEBOUNCE_MS);
 
@@ -95,6 +97,15 @@ export function SetSearchBar({
             clearTimeout(timer);
         };
     }, [term, collectionUserId]);
+
+    useEffect(() => {
+        if (!notice) return;
+        const timer = setTimeout(() => {
+            setNotice(null);
+            setState((current) => current.status === 'error' ? {status: 'idle'} : current);
+        }, NOTICE_MS);
+        return () => clearTimeout(timer);
+    }, [notice]);
 
     const lookup = async (value: string) => {
         setState({status: 'looking_up', setNum: value});
