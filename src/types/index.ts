@@ -4,7 +4,8 @@ import {type getCollection} from "@/lib/api.ts";
 
 export type Theme = "dark" | "light" | "system"
 
-export type LegoSet = Database['public']['Tables']['sets']['Row'];
+type SetRow = Database['public']['Tables']['sets']['Row'];
+export type LegoSet = Omit<SetRow, 'blind_box_series'> & { blind_box_series?: string | null };
 export type SetSummary = Pick<LegoSet, 'id' | 'name' | 'year_released' | 'piece_count' | 'image_url'>;
 export type Profile = Database['public']['Tables']['profiles']['Row'];
 export type Connection = Database['public']['Views']['my_connections']['Row'];

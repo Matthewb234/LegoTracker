@@ -102,7 +102,7 @@ export function getAvatarUrlFromUrl(url: string, timeStamp: string) {
 
 export function getCollection(userId: string) {
     return supabase.from('collection_items')
-        .select('*, sets(*)')
+        .select('*, sets(*, blind_box_series)')
         .order('added_at', {ascending: false})
         .eq('user_id', userId);
 }

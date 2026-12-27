@@ -1,7 +1,7 @@
 import {CustomTrigger} from "@/features/sidebar/CustomTrigger.tsx";
 import {SetSearchBar} from "@/components/SetSearchBar.tsx";
 import {SetViewDialog} from "@/components/SetViewDialog.tsx";
-import {useEffect, useState} from "react";
+import {useEffect, useMemo, useState} from "react";
 import type {CollectionItem, LegoSet} from "@/types";
 import {collectionDecrement, getCollection} from "@/lib/api.ts";
 import {useAuth} from "@/providers/auth/AuthContext.ts";
@@ -11,6 +11,10 @@ import {CollectionGrid} from "@/features/collection/CollectionGrid.tsx";
 import {CollectionSortMenu} from "@/features/collection/CollectionSortMenu.tsx";
 import {CollectionFilterDialog} from "@/features/collection/CollectionFilterDialog.tsx";
 import {useCollectionView} from "@/features/collection/useCollectionView.ts";
+import {CollectionViewToggle} from "@/features/collection/CollectionViewToggle.tsx";
+import {useCollectionTab} from "@/features/collection/useCollectionTab.ts";
+import {MinifigureSections} from "@/features/collection/MinifigureSections.tsx";
+import {splitCollection} from "@/features/collection/collectionSplit.ts";
 
 type Viewing = { set: LegoSet; quantity?: number };
 
@@ -19,7 +23,9 @@ export function CollectionPage() {
     const [viewing, setViewing] = useState<Viewing|null>(null);
     const [items, setItems] = useState<CollectionItem[]>([]);
     const [loading, setLoading] = useState<boolean>(false);
-    const view = useCollectionView(items);
+    const split = useMemo(() => splitCollection(items), [items]);
+    const view = useCollectionView(split.sets);
+    const [tab, setTab] = useCollectionTab();
     const {session} = useAuth();
 
     const removeFromCollection = async (set: LegoSet) => {
@@ -61,7 +67,7 @@ export function CollectionPage() {
 
     return (
         <>
-            <div className="flex flex-col flex-1 min-h-0">
+            <div className="flex flex-col flex-1 min-h-0 gap-2">
                 <div className="flex flex-row items-center gap-2 shrink-0">
                     <CustomTrigger />
                     <SetSearchBar
@@ -73,17 +79,31 @@ export function CollectionPage() {
                             setViewing({ set: data, quantity: existing?.quantity ?? undefined });
                         }}
                     />
-                    <CollectionFilterDialog value={view.filters} onChange={view.setFilters} themeOptions={view.themeOptions} bounds={view.bounds} />
-                    <CollectionSortMenu value={view.sort} onChange={view.setSort} />
+                    {tab === "sets" && (
+                        <>
+                            <CollectionFilterDialog value={view.filters} onChange={view.setFilters} themeOptions={view.themeOptions} bounds={view.bounds} />
+                            <CollectionSortMenu value={view.sort} onChange={view.setSort} />
+                        </>
+                    )}
                 </div>
-                <CollectionGrid
-                    items={view.visibleItems}
-                    isFiltered={view.isFiltered}
-                    onClearFilters={view.clearFilters}
-                    loading={loading}
-                    className="flex-1 min-h-0"
-                    onSelect={(item) => setViewing({ set: item.sets, quantity: item.quantity ?? 1 })}
-                />
+                <CollectionViewToggle tab={tab} onChange={setTab} setCount={split.sets.length} figureCount={split.figures.length} />
+                {tab === "sets" ? (
+                    <CollectionGrid
+                        items={view.visibleItems}
+                        isFiltered={view.isFiltered}
+                        onClearFilters={view.clearFilters}
+                        loading={loading}
+                        className="flex-1 min-h-0"
+                        onSelect={(item) => setViewing({ set: item.sets, quantity: item.quantity ?? 1 })}
+                    />
+                ) : (
+                    <MinifigureSections
+                        items={split.figures}
+                        loading={loading}
+                        className="flex-1 min-h-0"
+                        onSelect={(item) => setViewing({ set: item.sets, quantity: item.quantity ?? 1 })}
+                    />
+                )}
             </div>
             {viewing && <SetViewDialog set={viewing.set} quantity={viewing.quantity} close={() => setViewing(null)}>
               <div className="text-center rounded-b-xl bg-muted/50 -m-4 p-4">

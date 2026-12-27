@@ -85,10 +85,18 @@ export function NavSidebar() {
                 <div className="bg-sidebar-accent/60 rounded-lg px-3 py-2.5">
                 <p className="text-sidebar-foreground/60 text-xs font-medium">Your collection</p>
                     <p className="text-lg font-semibold tabular-nums">
-                        {count ?? "—"}{" "}
+                        {count?.sets ?? "—"}{" "}
                         <span className="text-sidebar-foreground/50 text-sm font-normal">
-                            {count === 1 ? "set" : "sets"}
+                            {count?.sets === 1 ? "set" : "sets"}
                         </span>
+                        {count !== null && count.figures > 0 && (
+                            <>
+                                {" · "}{count.figures}{" "}
+                                <span className="text-sidebar-foreground/50 text-sm font-normal">
+                                    {count.figures === 1 ? "minifigure" : "minifigures"}
+                                </span>
+                            </>
+                        )}
                     </p>
             </div>
                 <SidebarMenu>

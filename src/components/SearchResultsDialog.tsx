@@ -22,7 +22,7 @@ const asItem = (set: LegoSet): CollectionItem => ({
     added_at: "",
     notes: null,
     quantity: null,
-    sets: set,
+    sets: {...set, blind_box_series: set.blind_box_series ?? null},
 });
 
 type SearchResultsDialogProps = {
