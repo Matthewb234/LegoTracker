@@ -12,10 +12,16 @@ export type ProfileSearchResult = Database['public']['Functions']['search_profil
 
 export type CollectionItem = NonNullable<Awaited<ReturnType<typeof getCollection>>['data']>[number];
 
+export type BoxCodeLookup =
+    {status: 'confirmed' | 'likely'; base_set: string; set: LegoSet}
+    | {status: 'disputed' | 'unmatched'; base_set: string; set: null}
+    | {status: 'unknown'; base_set: null; set: null};
+
 export type SearchState =
     {status: 'idle'}
     | {status: 'looking_up'; setNum: string}
-    | {status: 'viewing'; set: LegoSet}
+    | {status: 'viewing'; set: LegoSet; note?: string; boxCode?: string}
+    | {status: 'picking'; boxCode: string; correction: boolean}
     | {status: 'error'; message: string};
 
 export type UsernameState =

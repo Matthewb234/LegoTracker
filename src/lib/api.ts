@@ -1,5 +1,5 @@
 import {supabase} from "./supabase";
-import type {Profile, SetSummary} from "@/types";
+import type {BoxCodeLookup, Profile, SetSummary} from "@/types";
 
 //---------------------------------Function CALLS-----------------------------------
 export function lookupSet(setNum: string) {
@@ -17,6 +17,31 @@ export function searchSetsRemote(query: string) {
 //---------------------------------RPC CALLS-----------------------------------
 export function searchSets(query: string, collectionUserId?: string, maxResults = 5) {
     return supabase.rpc('search_sets', { query, max_results: maxResults, collection_user_id: collectionUserId });
+}
+
+export async function lookupBoxCode(code: string) {
+    const {data, error} = await supabase.rpc('lookup_box_code', { p_code: code });
+    return {data: data as BoxCodeLookup | null, error};
+}
+
+export function reportBoxCode(code: string, setId: string) {
+    return supabase.rpc('report_box_code', { p_code: code, p_set_id: setId });
+}
+
+export function getBoxSeriesOptions(code: string) {
+    return supabase.rpc('box_series_options', { p_code: code });
+}
+
+export function getBoxSeriesFigures(baseSet: string) {
+    return supabase.rpc('box_series_figures', { p_base: baseSet });
+}
+
+export function getBoxCodeStatus() {
+    return supabase
+        .from('box_codes')
+        .select('updated_at', { count: 'exact' })
+        .order('updated_at', { ascending: false })
+        .limit(1);
 }
 
 export function searchSetsCount(query: string, collectionUserId?: string) {

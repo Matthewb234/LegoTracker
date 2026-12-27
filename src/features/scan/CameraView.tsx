@@ -1,12 +1,14 @@
 import {cn} from "cn";
 import {useEffect, useRef, useState} from "react";
 import {Skeleton} from "@/components/ui/skeleton.tsx";
-import {useQrScanner} from "@/features/scan/useQrScanner.ts";
+import {type ScanHint, type ScanResult, useBarcodeScanner} from "@/features/scan/useBarcodeScanner.ts";
 
 const constraints: MediaStreamConstraints = {
     audio: false,
     video: {
-        facingMode: {ideal: 'environment'}
+        facingMode: {ideal: 'environment'},
+        width: {ideal: 1920},
+        height: {ideal: 1080}
     }
 };
 
@@ -14,17 +16,18 @@ type CameraStatus = "starting" | "streaming" | "denied" | "not-found" | "error";
 
 type CameraViewProps = {
     className: string;
-    onDecode: (data: string) => void;
+    onDecode: (result: ScanResult) => void;
+    onHint?: (hint: ScanHint) => void;
     active: boolean;
 };
 
-export function CameraView({ className, onDecode, active }: CameraViewProps) {
+export function CameraView({ className, onDecode, onHint, active }: CameraViewProps) {
     const videoRef = useRef<HTMLVideoElement|null>(null);
     const streamRef = useRef<MediaStream|null>(null);
 
     const [status, setStatus] = useState<CameraStatus>('starting')
 
-    useQrScanner({ videoRef, onDecode, active});
+    useBarcodeScanner({ videoRef, onDecode, onHint, active});
 
     useEffect(() => {
         let ignore = false;
@@ -87,9 +90,9 @@ export function CameraView({ className, onDecode, active }: CameraViewProps) {
                             <p>Starting camera…</p>
                         </Skeleton>
                     )}
-                    {status === "denied" && "Camera access was denied. Enable it in your browser settings and reload."}
-                    {status === "not-found" && "No camera found on this device."}
-                    {status === "error" && "Something went wrong starting the camera."}
+                    {status === "denied" && "Camera access was denied. Enable it in your browser settings and reload, or use Search instead below."}
+                    {status === "not-found" && "No camera found on this device. Use Search instead below."}
+                    {status === "error" && "Something went wrong starting the camera. Use Search instead below."}
                 </div>
             )}
         </div>

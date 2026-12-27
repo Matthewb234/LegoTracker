@@ -11,8 +11,9 @@ import {
 import {NavUser} from "@/components/NavUser.tsx";
 import {useAuth} from "@/providers/auth/AuthContext.ts";
 import {Link, useLocation} from "react-router";
-import {useEffect} from "react";
-import {Blocks, Home, SquareLibrary, Users} from "lucide-react";
+import {useEffect, useState} from "react";
+import {Blocks, Home, Info, SquareLibrary, Users} from "lucide-react";
+import {DataSourcesDialog} from "@/features/sidebar/DataSourcesDialog.tsx";
 import {useCollectionCount} from "@/features/collection/useCollectionCount.ts";
 
 const NAV_ITEMS = [
@@ -26,6 +27,7 @@ export function NavSidebar() {
     const { session } = useAuth();
     const count = useCollectionCount(session?.user.id);
     const {setOpenMobile} = useSidebar();
+    const [sourcesOpen, setSourcesOpen] = useState(false);
 
     useEffect(() => {
         setOpenMobile(false);
@@ -89,8 +91,20 @@ export function NavSidebar() {
                         </span>
                     </p>
             </div>
+                <SidebarMenu>
+                    <SidebarMenuItem>
+                        <SidebarMenuButton
+                            className="text-sidebar-foreground/60 text-xs"
+                            onClick={() => setSourcesOpen(true)}
+                        >
+                            <Info />
+                            <span>Data sources</span>
+                        </SidebarMenuButton>
+                    </SidebarMenuItem>
+                </SidebarMenu>
                 {session?.user && <NavUser />}
             </SidebarFooter>
+            <DataSourcesDialog open={sourcesOpen} onOpenChange={setSourcesOpen} />
         </Sidebar>
     );
 }
