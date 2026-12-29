@@ -3,6 +3,7 @@ import {Button} from "@/components/ui/button.tsx";
 import {DialogTitle} from "@/components/ui/dialog.tsx";
 import {SetImage} from "@/components/SetImage.tsx";
 import {Spinner} from "@/components/ui/spinner.tsx";
+import {minifigLabels} from "@/lib/minifigNames.ts";
 import type {SetMinifigure} from "@/types";
 
 type SetMinifiguresViewProps = {
@@ -14,6 +15,8 @@ type SetMinifiguresViewProps = {
 };
 
 export function SetMinifiguresView({ setName, minifigures, total, status, onBack }: SetMinifiguresViewProps) {
+    const labels = minifigLabels(minifigures.map(({ minifigs }) => minifigs.name));
+
     return (
         <>
             <div className="flex items-center gap-2 text-left">
@@ -31,7 +34,7 @@ export function SetMinifiguresView({ setName, minifigures, total, status, onBack
                 </div>
             )}
             <ul className="-mx-4 -mb-4 grid min-h-0 grid-cols-2 gap-3 overflow-y-auto overscroll-contain p-4 pt-1">
-                {minifigures.map(({ quantity, minifigs }) => (
+                {minifigures.map(({ quantity, minifigs }, index) => (
                     <li key={minifigs.id} className="flex flex-col gap-1 last:odd:col-span-2 last:odd:w-[calc(50%-0.375rem)] last:odd:justify-self-center">
                         <div className="relative">
                             <SetImage className="aspect-square w-full rounded-lg" src={minifigs.image_url} alt={minifigs.name} isFigure/>
@@ -41,7 +44,12 @@ export function SetMinifiguresView({ setName, minifigures, total, status, onBack
                                 </span>
                             )}
                         </div>
-                        <p className="line-clamp-3 text-xs">{minifigs.name}</p>
+                        <div title={minifigs.name}>
+                            <p className="line-clamp-2 text-sm font-medium">{labels[index].short}</p>
+                            {labels[index].descriptor && (
+                                <p className="line-clamp-2 text-xs text-muted-foreground">{labels[index].descriptor}</p>
+                            )}
+                        </div>
                     </li>
                 ))}
             </ul>
