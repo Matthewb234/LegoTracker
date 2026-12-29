@@ -40,6 +40,14 @@ export function getBoxSeriesFigures(baseSet: string) {
     return supabase.rpc('box_series_figures', { p_base: baseSet });
 }
 
+export function getSetMinifigures(setId: string) {
+    return supabase
+        .from('set_minifigs')
+        .select('quantity, minifigs(id, name, image_url)')
+        .eq('set_id', setId)
+        .order('minifig_id');
+}
+
 export function getBoxCodeStatus() {
     return supabase
         .from('box_codes')

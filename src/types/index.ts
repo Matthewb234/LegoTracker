@@ -1,6 +1,6 @@
 import type { Database } from "./database.types.ts";
 import type {Session} from "@supabase/supabase-js";
-import {type getCollection} from "@/lib/api.ts";
+import {type getCollection, type getSetMinifigures} from "@/lib/api.ts";
 
 export type Theme = "dark" | "light" | "system"
 
@@ -14,6 +14,8 @@ export type ProfileSearchResult = Database['public']['Functions']['search_profil
 export type SetListKind = "collection" | "wishlist";
 
 export type CollectionItem = NonNullable<Awaited<ReturnType<typeof getCollection>>['data']>[number];
+
+export type SetMinifigure = NonNullable<Awaited<ReturnType<typeof getSetMinifigures>>['data']>[number];
 
 export type BoxCodeLookup =
     {status: 'confirmed' | 'likely'; base_set: string; set: LegoSet}

@@ -9,6 +9,7 @@
     "lint": "eslint .",
     "preview": "vite preview",
     "sync-catalog": "node scripts/sync-catalog.mjs",
+    "sync-minifigs": "node scripts/sync-minifigs.mjs",
     "sync-box-codes": "node scripts/sync-box-codes.mjs"
   },
   "dependencies": {

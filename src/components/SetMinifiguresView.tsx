@@ -1,0 +1,43 @@
+import {ArrowLeft} from "lucide-react";
+import {Button} from "@/components/ui/button.tsx";
+import {DialogTitle} from "@/components/ui/dialog.tsx";
+import {SetImage} from "@/components/SetImage.tsx";
+import type {SetMinifigure} from "@/types";
+
+type SetMinifiguresViewProps = {
+    setName: string | null;
+    minifigures: SetMinifigure[];
+    total: number;
+    onBack: () => void;
+};
+
+export function SetMinifiguresView({ setName, minifigures, total, onBack }: SetMinifiguresViewProps) {
+    return (
+        <>
+            <div className="flex items-center gap-2 text-left">
+                <Button variant="ghost" size="icon-sm" aria-label="Back to set" autoFocus onClick={onBack}>
+                    <ArrowLeft/>
+                </Button>
+                <div className="min-w-0">
+                    <DialogTitle>Minifigures ({total})</DialogTitle>
+                    <p className="truncate text-xs text-muted-foreground">{setName}</p>
+                </div>
+            </div>
+            <ul className="-mx-4 -mb-4 grid min-h-0 grid-cols-2 gap-3 overflow-y-auto overscroll-contain p-4 pt-1 sm:grid-cols-3">
+                {minifigures.map(({ quantity, minifigs }) => (
+                    <li key={minifigs.id} className="flex flex-col gap-1">
+                        <div className="relative">
+                            <SetImage className="aspect-square w-full rounded-lg" src={minifigs.image_url} alt={minifigs.name}/>
+                            {quantity > 1 && (
+                                <span className="absolute top-1 right-1 rounded-full bg-primary px-2 py-0.5 text-xs font-medium text-primary-foreground">
+                                    ×{quantity}
+                                </span>
+                            )}
+                        </div>
+                        <p className="line-clamp-3 text-xs">{minifigs.name}</p>
+                    </li>
+                ))}
+            </ul>
+        </>
+    );
+}
