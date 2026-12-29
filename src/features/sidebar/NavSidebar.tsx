@@ -4,12 +4,14 @@ import {
     SidebarFooter, SidebarGroup, SidebarGroupContent, SidebarGroupLabel,
     SidebarHeader,
     SidebarMenu,
+    SidebarMenuBadge,
     SidebarMenuButton,
     SidebarMenuItem,
     useSidebar
 } from "@/components/ui/sidebar.tsx";
 import {NavUser} from "@/components/NavUser.tsx";
 import {useAuth} from "@/providers/auth/AuthContext.ts";
+import {useFriendRequests} from "@/providers/friend-requests/FriendRequestsContext.ts";
 import {Link, useLocation} from "react-router";
 import {useEffect, useState} from "react";
 import {Blocks, Heart, Home, Info, SquareLibrary, Users} from "lucide-react";
@@ -25,6 +27,7 @@ const NAV_ITEMS = [
 export function NavSidebar() {
     const location = useLocation();
     const { session } = useAuth();
+    const { pendingCount } = useFriendRequests();
     const {setOpenMobile} = useSidebar();
     const [sourcesOpen, setSourcesOpen] = useState(false);
 
@@ -73,6 +76,17 @@ export function NavSidebar() {
                                             <item.icon />
                                             <span>{item.title}</span>
                                         </SidebarMenuButton>
+                                        {item.url === "/connections" && pendingCount > 0 && (
+                                            <SidebarMenuBadge
+                                                className="right-3 rounded-full bg-primary text-primary-foreground
+                                                   peer-data-[size=default]/menu-button:top-3
+                                                   peer-hover/menu-button:text-primary-foreground
+                                                   peer-data-active/menu-button:text-primary-foreground"
+                                            >
+                                                {pendingCount}
+                                                <span className="sr-only"> pending friend requests</span>
+                                            </SidebarMenuBadge>
+                                        )}
                                     </SidebarMenuItem>
                                 );
                             })}

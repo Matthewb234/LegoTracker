@@ -2,6 +2,7 @@ import {useAuth} from "@/providers/auth/AuthContext.ts";
 import {Outlet} from "react-router";
 import {SidebarInset, SidebarProvider} from "@/components/ui/sidebar.tsx";
 import {NavSidebar} from "@/features/sidebar/NavSidebar.tsx";
+import {FriendRequestsProvider} from "@/providers/friend-requests/FriendRequestsProvider.tsx";
 
 export function SidebarLayout() {
     const { session, loading } = useAuth()
@@ -25,10 +26,12 @@ export function SidebarLayout() {
             } as React.CSSProperties}
             open={true} onOpenChange={() => {}}
         >
-            <NavSidebar />
-            <SidebarInset className="min-h-0 overflow-hidden p-4">
-                <Outlet />
-            </SidebarInset>
+            <FriendRequestsProvider key={session.user.id}>
+                <NavSidebar />
+                <SidebarInset className="min-h-0 overflow-hidden p-4">
+                    <Outlet />
+                </SidebarInset>
+            </FriendRequestsProvider>
         </SidebarProvider>
     )
 }

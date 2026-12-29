@@ -150,6 +150,13 @@ export function unfavoriteConnection(userId:string, connectionId:string) {
     return supabase.from('connection_favorites').delete().eq('connection_id', connectionId).eq('user_id', userId);
 }
 
+export function getIncomingRequestCount() {
+    return supabase.from('my_connections')
+        .select('connection_id', { count: 'exact', head: true })
+        .eq('status', 'pending')
+        .eq('direction', 'incoming');
+}
+
 export function getConnections(
     status: 'pending' | 'accepted',
     direction?: 'incoming' | 'outgoing'

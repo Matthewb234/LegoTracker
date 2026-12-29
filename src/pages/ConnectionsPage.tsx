@@ -1,12 +1,14 @@
 import {CustomTrigger} from "@/features/sidebar/CustomTrigger.tsx";
-import {useState} from "react";
+import {useEffect, useRef, useState} from "react";
 import {ConnectionCard, ConnectionCardSkeleton} from "@/features/connections/ConnectionCard.tsx";
 import {NativeSelect, NativeSelectOption} from "@/components/ui/native-select.tsx";
 import {useConnections} from "@/features/connections/useConnections.ts";
 import {ConnectionSearchBar} from "@/features/connections/ConnectionSearchBar.tsx";
 import {useNavigate} from "react-router";
 import {Empty, EmptyDescription, EmptyMedia, EmptyTitle} from "@/components/ui/empty.tsx";
-import {UserRoundX} from "lucide-react";
+import {UserRoundArrowLeft, UserRoundX} from "lucide-react";
+import {Button} from "@/components/ui/button.tsx";
+import {useFriendRequests} from "@/providers/friend-requests/FriendRequestsContext.ts";
 
 const TYPE_OPTIONS = {
     accepted:  { status: 'accepted' },
@@ -21,12 +23,23 @@ export function ConnectionsPage() {
     const type = TYPE_OPTIONS[typeKey];
 
     const { connections, loading, refresh, remove, toggleFavorite, accept } = useConnections(type);
+    const { pendingCount, refreshPendingCount } = useFriendRequests();
+    const previousCount = useRef(pendingCount);
     const navigate = useNavigate();
 
+    useEffect(() => {
+        if (typeKey === 'incoming' && pendingCount > previousCount.current) refresh();
+        previousCount.current = pendingCount;
+    }, [pendingCount, typeKey, refresh]);
+
+    const handleConnectionChanged = () => {
+        refresh();
+        refreshPendingCount();
+    };
 
     return (
         <div className="flex flex-col flex-1 min-h-0">
-            <div className="flex flex-row items-center gap-2">
+            <div className="flex flex-row flex-wrap items-center gap-2">
                 <CustomTrigger />
                 <NativeSelect
                     value={typeKey}
@@ -34,10 +47,22 @@ export function ConnectionsPage() {
                 >
                     <NativeSelectOption value="accepted">Friends</NativeSelectOption>
                     <NativeSelectOption value="outgoing">Sent</NativeSelectOption>
-                    <NativeSelectOption value="incoming">Received</NativeSelectOption>
+                    <NativeSelectOption value="incoming">
+                        {pendingCount > 0 ? `Received (${pendingCount})` : "Received"}
+                    </NativeSelectOption>
                 </NativeSelect>
+                {pendingCount > 0 && typeKey !== 'incoming' && (
+                    <Button
+                        variant="secondary"
+                        className="order-last w-full sm:order-none sm:w-auto"
+                        onClick={() => setTypeKey('incoming')}
+                    >
+                        <UserRoundArrowLeft />
+                        {pendingCount} pending friend {pendingCount === 1 ? "request" : "requests"}
+                    </Button>
+                )}
                 <div className="ml-auto">
-                    <ConnectionSearchBar onConnectionChanged={refresh} />
+                    <ConnectionSearchBar onConnectionChanged={handleConnectionChanged} />
                 </div>
             </div>
             {!loading && connections.length === 0

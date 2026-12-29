@@ -7,6 +7,7 @@ import {
     unfavoriteConnection, acceptConnectionRequest
 } from "@/lib/api.ts";
 import { useAuth } from "@/providers/auth/AuthContext.ts";
+import { useFriendRequests } from "@/providers/friend-requests/FriendRequestsContext.ts";
 import { toast } from "@/components/ui/toast.tsx";
 
 export type ConnectionType =
@@ -18,6 +19,7 @@ export function useConnections(type: ConnectionType) {
     const [loading, setLoading] = useState(false);
     const [refreshKey, setRefreshKey] = useState(0);
     const { session } = useAuth();
+    const { refreshPendingCount } = useFriendRequests();
 
     const refresh = useCallback(() => setRefreshKey(k => k + 1), []);
 
@@ -61,7 +63,8 @@ export function useConnections(type: ConnectionType) {
                 prev.filter(c => c.connection_id !== connection.connection_id)
             );
         }
-    }, []);
+        refreshPendingCount();
+    }, [refreshPendingCount]);
 
     const toggleFavorite = useCallback(async (connection: Connection) => {
         const id = connection.connection_id!;
@@ -104,7 +107,8 @@ export function useConnections(type: ConnectionType) {
                 prev.filter(c => c.connection_id !== connection.connection_id)
             );
         }
-    }, []);
+        refreshPendingCount();
+    }, [refreshPendingCount]);
 
     return { connections, loading, refresh, remove, toggleFavorite, accept };
 }
