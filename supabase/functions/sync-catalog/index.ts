@@ -1,55 +1,9 @@
 import "@supabase/functions-js/edge-runtime.d.ts";
 import { withSupabase } from "@supabase/server";
 import { Database } from '../_shared/database.types.ts';
-
-type CsvRow = Record<string, string>;
+import { loadCsv } from '../_shared/rebrickableCsv.ts';
 
 const BATCH_SIZE = 1000;
-
-function parseCsv(text: string): CsvRow[] {
-  const rows: string[][] = [];
-  let row: string[] = [];
-  let field = "";
-  let quoted = false;
-  for (let i = 0; i < text.length; i++) {
-    const c = text[i];
-    if (quoted) {
-      if (c === '"' && text[i + 1] === '"') { field += '"'; i++; }
-      else if (c === '"') quoted = false;
-      else field += c;
-    } else if (c === '"') {
-      quoted = true;
-    } else if (c === ",") {
-      row.push(field);
-      field = "";
-    } else if (c === "\n" || c === "\r") {
-      if (c === "\r" && text[i + 1] === "\n") i++;
-      row.push(field);
-      rows.push(row);
-      row = [];
-      field = "";
-    } else {
-      field += c;
-    }
-  }
-  if (field || row.length) {
-    row.push(field);
-    rows.push(row);
-  }
-  const [header, ...body] = rows;
-  return body
-    .filter((r) => r.length === header.length)
-    .map((r) => Object.fromEntries(header.map((h, i) => [h, r[i]])));
-}
-
-async function loadCsv(name: string): Promise<CsvRow[]> {
-  const res = await fetch(`https://cdn.rebrickable.com/media/downloads/${name}.csv.gz`);
-  if (!res.ok || !res.body) {
-    throw new Error(`Failed to download ${name}.csv.gz: ${res.status} ${res.statusText}`);
-  }
-  const text = await new Response(res.body.pipeThrough(new DecompressionStream("gzip"))).text();
-  return parseCsv(text);
-}
 
 const toNumber = (value: string) => {
   const n = Number(value);
