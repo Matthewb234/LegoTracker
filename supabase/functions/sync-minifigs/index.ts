@@ -44,6 +44,9 @@ export default {
         .from("minifigs").delete().lt("last_synced", syncedAt);
       if (staleMinifigsError) throw staleMinifigsError;
 
+      const { error: countsError } = await ctx.supabaseAdmin.rpc("refresh_minifig_counts");
+      if (countsError) throw countsError;
+
       return Response.json({ minifigs: minifigs.length, set_minifigs: setMinifigs.length, synced_at: syncedAt });
     } catch (err) {
       console.error(err);

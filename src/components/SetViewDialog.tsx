@@ -24,7 +24,7 @@ interface SetViewDialogProps {
 export function SetViewDialog({ set, quantity, close, children } : SetViewDialogProps) {
     const focusRef = useRef<HTMLDivElement>(null);
     const [view, setView] = useState<'initial' | 'minifigures' | 'details'>('initial');
-    const { minifigures, total } = useSetMinifigures(set);
+    const { minifigures, total, status } = useSetMinifigures(set);
 
     return (
         <Dialog defaultOpen={Boolean(set)} onOpenChange={close}>
@@ -41,6 +41,7 @@ export function SetViewDialog({ set, quantity, close, children } : SetViewDialog
                         setName={set.name}
                         minifigures={minifigures}
                         total={total}
+                        status={status}
                         onBack={() => setView('details')}
                     />
                 ) : (
@@ -75,7 +76,7 @@ export function SetViewDialog({ set, quantity, close, children } : SetViewDialog
                                 <button
                                     type="button"
                                     autoFocus={view === 'details'}
-                                    className="flex cursor-pointer flex-col items-center rounded-md text-primary
+                                    className="flex cursor-pointer flex-col items-center rounded-md
                                        outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring"
                                     onClick={() => setView('minifigures')}
                                     aria-label={`View ${total} ${total === 1 ? "minifigure" : "minifigures"}`}

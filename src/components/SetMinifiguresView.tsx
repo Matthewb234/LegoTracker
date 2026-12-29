@@ -2,16 +2,18 @@ import {ArrowLeft} from "lucide-react";
 import {Button} from "@/components/ui/button.tsx";
 import {DialogTitle} from "@/components/ui/dialog.tsx";
 import {SetImage} from "@/components/SetImage.tsx";
+import {Spinner} from "@/components/ui/spinner.tsx";
 import type {SetMinifigure} from "@/types";
 
 type SetMinifiguresViewProps = {
     setName: string | null;
     minifigures: SetMinifigure[];
     total: number;
+    status: 'loading' | 'error' | 'ready';
     onBack: () => void;
 };
 
-export function SetMinifiguresView({ setName, minifigures, total, onBack }: SetMinifiguresViewProps) {
+export function SetMinifiguresView({ setName, minifigures, total, status, onBack }: SetMinifiguresViewProps) {
     return (
         <>
             <div className="flex items-center gap-2 text-left">
@@ -23,6 +25,11 @@ export function SetMinifiguresView({ setName, minifigures, total, onBack }: SetM
                     <p className="truncate text-xs text-muted-foreground">{setName}</p>
                 </div>
             </div>
+            {status !== 'ready' && (
+                <div className="flex items-center justify-center py-12 text-muted-foreground">
+                    {status === 'loading' ? <Spinner/> : "Couldn't load minifigures right now"}
+                </div>
+            )}
             <ul className="-mx-4 -mb-4 grid min-h-0 grid-cols-2 gap-3 overflow-y-auto overscroll-contain p-4 pt-1 sm:grid-cols-3">
                 {minifigures.map(({ quantity, minifigs }) => (
                     <li key={minifigs.id} className="flex flex-col gap-1">
