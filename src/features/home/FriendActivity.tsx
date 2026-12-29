@@ -111,7 +111,7 @@ function CollectionEntry({entry, now}: EntryProps) {
                 <span className="text-xs text-muted-foreground">{timeAgo(latest, now)}</span>
                 <span className="mt-1 flex items-center gap-2">
                     {items.slice(0, MAX_THUMBNAILS).map((item) => (
-                        <SetImage key={item.id} className="size-12 rounded-md p-1" src={item.sets.image_url} />
+                        <SetImage key={item.id} className="size-12 rounded-md p-1" src={item.sets.image_url} isFigure={Boolean(item.sets.blind_box_series)} />
                     ))}
                     {hidden > 0 && <span className="text-xs text-muted-foreground">+{hidden}</span>}
                 </span>

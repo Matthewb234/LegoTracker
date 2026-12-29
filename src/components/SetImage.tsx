@@ -1,6 +1,7 @@
 import { useState } from "react";
-import { Package } from "lucide-react";
 import { cn } from "cn";
+import MinifigPlaceholder from "../assets/minifig-placeholder.svg?react";
+import SetPlaceholder from "../assets/set-placeholder.svg?react";
 
 const DARK_MODE_TILE_DIM = "dark:brightness-80";
 
@@ -9,10 +10,12 @@ type SetImageProps = {
     alt?: string;
     className?: string;
     iconClassName?: string;
+    isFigure?: boolean;
 };
 
-export function SetImage({ src, alt = "", className, iconClassName }: SetImageProps) {
+export function SetImage({ src, alt = "", className, iconClassName, isFigure = false }: SetImageProps) {
     const [failedSrc, setFailedSrc] = useState<string | null>(null);
+    const Placeholder = isFigure ? MinifigPlaceholder : SetPlaceholder;
     const showImage = Boolean(src) && failedSrc !== src;
 
     return (
@@ -26,7 +29,12 @@ export function SetImage({ src, alt = "", className, iconClassName }: SetImagePr
                     onError={() => setFailedSrc(src ?? null)}
                 />
             ) : (
-                <Package className={cn("size-1/3 text-neutral-400", iconClassName)} aria-label={alt || undefined} />
+                <Placeholder
+                    className={cn("size-3/5 text-neutral-400", iconClassName)}
+                    role={alt ? "img" : undefined}
+                    aria-label={alt || undefined}
+                    aria-hidden={alt ? undefined : true}
+                />
             )}
         </div>
     );

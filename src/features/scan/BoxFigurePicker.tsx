@@ -100,7 +100,7 @@ export function BoxFigurePicker({boxCode, correction, onPicked, close}: BoxFigur
                                         disabled={saving !== null}
                                         onClick={() => pick(set)}
                                     >
-                                        <SetImage className="rounded-lg w-full aspect-square" src={set.image_url} alt={set.name ?? set.id}/>
+                                        <SetImage className="rounded-lg w-full aspect-square" src={set.image_url} alt={set.name ?? set.id} isFigure/>
                                         <span className="line-clamp-2 text-center">{saving === set.id ? "Saving…" : set.name}</span>
                                     </button>
                                 ))}

@@ -30,11 +30,11 @@ export function SetMinifiguresView({ setName, minifigures, total, status, onBack
                     {status === 'loading' ? <Spinner/> : "Couldn't load minifigures right now"}
                 </div>
             )}
-            <ul className="-mx-4 -mb-4 grid min-h-0 grid-cols-2 gap-3 overflow-y-auto overscroll-contain p-4 pt-1 sm:grid-cols-3">
+            <ul className="-mx-4 -mb-4 grid min-h-0 grid-cols-2 gap-3 overflow-y-auto overscroll-contain p-4 pt-1">
                 {minifigures.map(({ quantity, minifigs }) => (
-                    <li key={minifigs.id} className="flex flex-col gap-1">
+                    <li key={minifigs.id} className="flex flex-col gap-1 last:odd:col-span-2 last:odd:w-[calc(50%-0.375rem)] last:odd:justify-self-center">
                         <div className="relative">
-                            <SetImage className="aspect-square w-full rounded-lg" src={minifigs.image_url} alt={minifigs.name}/>
+                            <SetImage className="aspect-square w-full rounded-lg" src={minifigs.image_url} alt={minifigs.name} isFigure/>
                             {quantity > 1 && (
                                 <span className="absolute top-1 right-1 rounded-full bg-primary px-2 py-0.5 text-xs font-medium text-primary-foreground">
                                     ×{quantity}

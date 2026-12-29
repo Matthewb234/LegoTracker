@@ -9,7 +9,7 @@ export function CollectionCard({ item, onClick }: CollectionCardProps) {
     return (
         <Card className="rounded-md outline-2 outline-primary" onClick={onClick}>
             <CardContent className="flex flex-col gap-2 -m-2">
-                <SetImage className="rounded-lg w-full aspect-4/3" src={item.sets.image_url} alt={item.sets.name ?? "set image"}/>
+                <SetImage className="rounded-lg w-full aspect-4/3" src={item.sets.image_url} alt={item.sets.name ?? "set image"} isFigure={Boolean(item.sets.blind_box_series)}/>
                 <p className="-mb-2 text-xl font-bold line-clamp-2 min-h-[2lh]">{item.sets.name}</p>
                 <p className="mt-auto">{"Pcs: " + (item.sets.piece_count)}</p>
             </CardContent>

@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="currentColor">
+    <path d="M24 9 L44 19 L24 29 L4 19 Z" style="fill:color-mix(in srgb, currentColor 55%, white)" />
+    <path d="M4 19 L24 29 V43 L4 33 Z" style="fill:color-mix(in srgb, currentColor 80%, white)" />
+    <path d="M44 19 L24 29 V43 L44 33 Z" />
+    <path d="M19 10 V14 A5 2.5 0 0 0 29 14 V10 Z M29 15 V19 A5 2.5 0 0 0 39 19 V15 Z M9 15 V19 A5 2.5 0 0 0 19 19 V15 Z M19 20 V24 A5 2.5 0 0 0 29 24 V20 Z" style="fill:color-mix(in srgb, currentColor 85%, white)" />
+    <g style="fill:color-mix(in srgb, currentColor 40%, white)">
+        <ellipse cx="24" cy="10" rx="5" ry="2.5" />
+        <ellipse cx="34" cy="15" rx="5" ry="2.5" />
+        <ellipse cx="14" cy="15" rx="5" ry="2.5" />
+        <ellipse cx="24" cy="20" rx="5" ry="2.5" />
+    </g>
+</svg>

@@ -151,6 +151,7 @@ function Highlight({label, detail, item, onSelect}: HighlightProps) {
             <SetImage
                 className="aspect-4/3 w-full rounded-md lg:group-only/snapshot:aspect-auto lg:group-only/snapshot:h-0 lg:group-only/snapshot:min-h-40 lg:group-only/snapshot:grow"
                 src={item.sets.image_url}
+                isFigure={Boolean(item.sets.blind_box_series)}
             />
             <span className="text-xs text-muted-foreground">{label} · {detail}</span>
             <span className="w-full truncate font-medium">{item.sets.name}</span>

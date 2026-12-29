@@ -47,7 +47,7 @@ export function SetViewDialog({ set, quantity, close, children } : SetViewDialog
                 ) : (
                     <>
                         <div className="bg-primary-darkened rounded-t-xl rounded-b-[2rem] outline-2 outline-primary p-4 -m-4 sm:p-6" ref={focusRef}>
-                            <SetImage className="rounded-xl w-full aspect-4/3 p-3 sm:p-4" src={set.image_url} alt={set.name ?? "set image"}/>
+                            <SetImage className="rounded-xl w-full aspect-4/3 p-3 sm:p-4" src={set.image_url} alt={set.name ?? "set image"} isFigure={Boolean(set.blind_box_series)}/>
                         </div>
                         <div className="pt-2 sm:pt-4 ">
                             {set.theme && (
