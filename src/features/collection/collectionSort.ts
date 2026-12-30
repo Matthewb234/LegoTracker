@@ -1,19 +1,27 @@
 import type { CollectionItem } from "@/types";
 
-export const SORT_OPTIONS = [
-    { value: "recent", label: "Recently Added" },
-    { value: "pieces-desc", label: "Pieces: High to Low" },
-    { value: "pieces-asc", label: "Pieces: Low to High" },
-    { value: "year-asc", label: "Year: Oldest to Newest" },
-    { value: "year-desc", label: "Year: Newest to Oldest" },
-] as const;
+export type SortField = "recent" | "pieces" | "year" | "quantity";
+export type SortDirection = "asc" | "desc";
+export type Sort = { field: SortField; direction: SortDirection };
 
-export type SortKey = (typeof SORT_OPTIONS)[number]["value"];
+type SortOption = {
+    field: SortField;
+    label: string;
+    directions?: Record<SortDirection, string>;
+};
 
-export const DEFAULT_SORT: SortKey = "recent";
+export const SORT_OPTIONS: readonly SortOption[] = [
+    { field: "recent", label: "Recently Added" },
+    { field: "pieces", label: "Pieces", directions: { desc: "High to Low", asc: "Low to High" } },
+    { field: "year", label: "Year", directions: { desc: "Newest First", asc: "Oldest First" } },
+    { field: "quantity", label: "Quantity", directions: { desc: "High to Low", asc: "Low to High" } },
+];
 
-export function isSortKey(value: unknown): value is SortKey {
-    return SORT_OPTIONS.some((option) => option.value === value);
+export const DEFAULT_SORT: Sort = { field: "recent", direction: "desc" };
+
+export function nextSort(current: Sort, field: SortField): Sort {
+    const reverse = current.field === field && field !== "recent" && current.direction === "desc";
+    return { field, direction: reverse ? "asc" : "desc" };
 }
 
 const byRecent = (a: CollectionItem, b: CollectionItem) =>
@@ -21,26 +29,25 @@ const byRecent = (a: CollectionItem, b: CollectionItem) =>
 
 function byNumber(
     pick: (item: CollectionItem) => number | null | undefined,
-    direction: 1 | -1,
+    direction: SortDirection,
 ) {
+    const sign = direction === "asc" ? 1 : -1;
     return (a: CollectionItem, b: CollectionItem) => {
         const av = pick(a);
         const bv = pick(b);
         if (av == null && bv == null) return byRecent(a, b);
         if (av == null) return 1;
         if (bv == null) return -1;
-        return (av - bv) * direction || byRecent(a, b);
+        return (av - bv) * sign || byRecent(a, b);
     };
 }
 
-const comparators: Record<SortKey, (a: CollectionItem, b: CollectionItem) => number> = {
-    "recent": byRecent,
-    "pieces-desc": byNumber((item) => item.sets?.piece_count, -1),
-    "pieces-asc": byNumber((item) => item.sets?.piece_count, 1),
-    "year-asc": byNumber((item) => item.sets?.year_released, 1),
-    "year-desc": byNumber((item) => item.sets?.year_released, -1),
+const pickers: Record<Exclude<SortField, "recent">, (item: CollectionItem) => number | null | undefined> = {
+    pieces: (item) => item.sets?.piece_count,
+    year: (item) => item.sets?.year_released,
+    quantity: (item) => item.quantity ?? 1,
 };
 
-export function sortCollection(items: CollectionItem[], sort: SortKey): CollectionItem[] {
-    return [...items].sort(comparators[sort]);
+export function sortCollection(items: CollectionItem[], { field, direction }: Sort): CollectionItem[] {
+    return [...items].sort(field === "recent" ? byRecent : byNumber(pickers[field], direction));
 }

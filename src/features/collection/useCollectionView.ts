@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import type { CollectionItem } from "@/types";
-import { DEFAULT_SORT, sortCollection, type SortKey } from "./collectionSort.ts";
+import { DEFAULT_SORT, sortCollection, type Sort } from "./collectionSort.ts";
 import {
     countActiveFilters,
     EMPTY_FILTERS,
@@ -12,7 +12,7 @@ import {
 } from "./collectionFilter.ts";
 
 export function useCollectionView(items: CollectionItem[]) {
-    const [sort, setSort] = useState<SortKey>(DEFAULT_SORT);
+    const [sort, setSort] = useState<Sort>(DEFAULT_SORT);
     const [selectedFilters, setFilters] = useState<CollectionFilters>(EMPTY_FILTERS);
 
     const themeOptions = useMemo(() => getThemeOptions(items), [items]);

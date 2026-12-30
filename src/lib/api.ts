@@ -134,6 +134,17 @@ export function getWishlist(userId: string) {
         .eq('user_id', userId);
 }
 
+export function getSetOwnership(userId: string, setId: string) {
+    return Promise.all([
+        supabase.from('collection_items').select('quantity').eq('user_id', userId).eq('set_id', setId).maybeSingle(),
+        supabase.from('wishlist_items').select('quantity').eq('user_id', userId).eq('set_id', setId).maybeSingle(),
+    ]);
+}
+
+export function getOwnedSetIds(userId: string, setIds: string[]) {
+    return supabase.from('collection_items').select('set_id').eq('user_id', userId).in('set_id', setIds);
+}
+
 export function getRecentSets(list: SetListKind, userIds: string[], since: string) {
     return supabase.from(list === 'wishlist' ? 'wishlist_items' : 'collection_items')
         .select('*, sets(*, blind_box_series)')

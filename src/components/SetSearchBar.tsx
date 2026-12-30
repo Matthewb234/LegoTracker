@@ -1,11 +1,13 @@
 import {cn} from "cn";
 import {InputGroup, InputGroupAddon, InputGroupInput} from "@/components/ui/input-group.tsx";
-import {Search} from "lucide-react";
+import {Check, Search} from "lucide-react";
 import {SetImage} from "@/components/SetImage.tsx";
 import {useEffect, useId, useState} from "react";
 import {lookupSet, searchSets, searchSetsCount, searchSetsRemote} from "@/lib/api.ts";
 import {Spinner} from "@/components/ui/spinner.tsx";
 import type {LegoSet, SearchState, SetListKind, SetSummary} from "@/types";
+import {useOwnedSetIds} from "@/features/collection/useOwnedSetIds.ts";
+import {useAuth} from "@/providers/auth/AuthContext.ts";
 import {SearchResultsDialog} from "@/components/SearchResultsDialog.tsx";
 
 const MIN_QUERY_LENGTH = 2;
@@ -52,6 +54,8 @@ export function SetSearchBar({
     const hasQuery = term.length >= MIN_QUERY_LENGTH;
     const searching = searchPending && hasQuery;
     const items = hasQuery && results ? results.items : [];
+    const {session} = useAuth();
+    const ownedIds = useOwnedSetIds(items.map((item) => item.summary.id), ownerId ? undefined : session?.user.id);
     const canSeeAll = hasQuery && results !== null && results.total > results.items.length;
     const optionCount = items.length + (canSeeAll ? 1 : 0);
 
@@ -262,6 +266,9 @@ export function SetSearchBar({
                                             ].filter(Boolean).join(" · ")}
                                         </p>
                                     </div>
+                                    {ownedIds.has(item.summary.id) && (
+                                        <Check className="size-4 shrink-0 text-primary" role="img" aria-label="In your collection"/>
+                                    )}
                                 </button>
                             ))}
                             {canSeeAll && results && (

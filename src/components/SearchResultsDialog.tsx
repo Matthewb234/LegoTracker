@@ -10,6 +10,8 @@ import { CollectionGrid } from "@/features/collection/CollectionGrid.tsx";
 import { CollectionFilterDialog } from "@/features/collection/CollectionFilterDialog.tsx";
 import { CollectionSortMenu } from "@/features/collection/CollectionSortMenu.tsx";
 import { useCollectionView } from "@/features/collection/useCollectionView.ts";
+import { useOwnedSetIds } from "@/features/collection/useOwnedSetIds.ts";
+import { useAuth } from "@/providers/auth/AuthContext.ts";
 import { searchSets } from "@/lib/api.ts";
 import type { CollectionItem, LegoSet, SetListKind } from "@/types";
 
@@ -38,6 +40,8 @@ export function SearchResultsDialog({ query, total, list, ownerId, onSelect, onC
     const [results, setResults] = useState<CollectionItem[]>([]);
     const [loading, setLoading] = useState(true);
     const view = useCollectionView(results);
+    const { session } = useAuth();
+    const ownedIds = useOwnedSetIds(results.map((item) => item.set_id), ownerId ? undefined : session?.user.id);
 
     useEffect(() => {
         let cancelled = false;
@@ -65,10 +69,11 @@ export function SearchResultsDialog({ query, total, list, ownerId, onSelect, onC
                         <DialogDescription>{description}</DialogDescription>
                     </DialogHeader>
                     <CollectionFilterDialog value={view.filters} onChange={view.setFilters} themeOptions={view.themeOptions} bounds={view.bounds} />
-                    <CollectionSortMenu value={view.sort} onChange={view.setSort} labels={{ recent: "Best Match" }} />
+                    <CollectionSortMenu value={view.sort} onChange={view.setSort} labels={{ recent: "Best Match" }} exclude={["quantity"]} />
                 </div>
                 <CollectionGrid
                     items={view.visibleItems}
+                    ownedIds={ownedIds}
                     loading={loading}
                     isFiltered={view.isFiltered}
                     onClearFilters={view.clearFilters}

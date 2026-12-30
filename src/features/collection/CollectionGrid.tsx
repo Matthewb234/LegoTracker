@@ -8,6 +8,7 @@ import {cn} from "cn";
 type CollectionGridProps = {
     list?: SetListKind;
     items: CollectionItem[];
+    ownedIds?: ReadonlySet<string>;
     loading: boolean;
     onSelect: (item: CollectionItem) => void;
     className?: string;
@@ -15,7 +16,7 @@ type CollectionGridProps = {
     onClearFilters?: () => void;
 };
 
-export function CollectionGrid({ list = "collection", items, loading, onSelect, className, isFiltered, onClearFilters }: CollectionGridProps) {
+export function CollectionGrid({ list = "collection", items, ownedIds, loading, onSelect, className, isFiltered, onClearFilters }: CollectionGridProps) {
     if (!loading && items.length === 0 && isFiltered) {
         return (
             <div className="flex flex-1 items-center justify-center">
@@ -59,7 +60,7 @@ export function CollectionGrid({ list = "collection", items, loading, onSelect, 
                 {loading
                     ? Array.from({ length: 8 }).map((_, i) => <CollectionCardSkeleton key={i} />)
                     : items.map((item) => (
-                        <CollectionCard key={item.id} item={item} onClick={() => onSelect(item)} />
+                        <CollectionCard key={item.id} item={item} owned={ownedIds?.has(item.set_id)} onClick={() => onSelect(item)} />
                     ))
                 }
             </div>
